@@ -1,0 +1,144 @@
+ALGORITHM Checkpoint
+
+VAR
+    // Problem 1 variables
+    set1 : ARRAY[0..9] OF INTEGER
+    set2 : ARRAY[0..9] OF INTEGER
+    n, m : INTEGER
+    i, j : INTEGER
+    sum : INTEGER := 0
+    found : BOOLEAN
+
+    // Problem 2 variables
+    v1, v2 : ARRAY[0..9] OF INTEGER
+    size : INTEGER
+    ps : INTEGER
+    k : INTEGER   // number of vector pairs
+
+//--------------------------------------------------
+// PROCEDURE: Dot Product (Call by Reference)
+//--------------------------------------------------
+PROCEDURE dot_product(v1, v2, size : INTEGER; REF ps : INTEGER)
+
+VAR
+    i : INTEGER
+
+BEGIN
+    ps := 0
+    FOR i FROM 0 TO size-1 DO
+        ps := ps + v1[i] * v2[i]
+    END_FOR
+END
+
+//--------------------------------------------------
+// FUNCTION: Dot Product (Return value)
+//--------------------------------------------------
+FUNCTION dot_product_f(v1, v2, size : INTEGER) : INTEGER
+
+VAR
+    i, result : INTEGER
+
+BEGIN
+    result := 0
+    FOR i FROM 0 TO size-1 DO
+        result := result + v1[i] * v2[i]
+    END_FOR
+
+    RETURN result
+END
+
+//--------------------------------------------------
+// MAIN PROGRAM
+//--------------------------------------------------
+BEGIN
+
+    // ========== Problem 1 ==========
+    WRITE("Enter size of set1:")
+    READ(n)
+
+    WRITE("Enter elements of set1:")
+    FOR i FROM 0 TO n-1 DO
+        READ(set1[i])
+    END_FOR
+
+    WRITE("Enter size of set2:")
+    READ(m)
+
+    WRITE("Enter elements of set2:")
+    FOR i FROM 0 TO m-1 DO
+        READ(set2[i])
+    END_FOR
+
+    // Elements in set1 not in set2
+    FOR i FROM 0 TO n-1 DO
+        found := FALSE
+
+        FOR j FROM 0 TO m-1 DO
+            IF set1[i] = set2[j] THEN
+                found := TRUE
+            END_IF
+        END_FOR
+
+        IF found = FALSE THEN
+            sum := sum + set1[i]
+        END_IF
+    END_FOR
+
+    // Elements in set2 not in set1
+    FOR i FROM 0 TO m-1 DO
+        found := FALSE
+
+        FOR j FROM 0 TO n-1 DO
+            IF set2[i] = set1[j] THEN
+                found := TRUE
+            END_IF
+        END_FOR
+
+        IF found = FALSE THEN
+            sum := sum + set2[i]
+        END_IF
+    END_FOR
+
+    WRITE("Sum of distinct elements = ", sum)
+
+
+    // ========== Problem 2 ==========
+    WRITE("Enter number of vector pairs:")
+    READ(k)
+
+    FOR j FROM 1 TO k DO
+
+        WRITE("Enter vector size:")
+        READ(size)
+
+        WRITE("Enter elements of v1:")
+        FOR i FROM 0 TO size-1 DO
+            READ(v1[i])
+        END_FOR
+
+        WRITE("Enter elements of v2:")
+        FOR i FROM 0 TO size-1 DO
+            READ(v2[i])
+        END_FOR
+
+        // Using PROCEDURE
+        CALL dot_product(v1, v2, size, ps)
+
+        IF ps = 0 THEN
+            WRITE("Pair ", j, ": Orthogonal (Procedure)")
+        ELSE
+            WRITE("Pair ", j, ": Not Orthogonal (Procedure)")
+        END_IF
+
+        // Using FUNCTION
+        ps := dot_product_f(v1, v2, size)
+
+        IF ps = 0 THEN
+            WRITE("Pair ", j, ": Orthogonal (Function)")
+        ELSE
+            WRITE("Pair ", j, ": Not Orthogonal (Function)")
+        END_IF
+
+    END_FOR
+
+END
